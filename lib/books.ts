@@ -348,6 +348,12 @@ const originalList: OriginalBook[] = [
 ]
 
 const additionalBooks: OriginalBook[] = [
+  { id: 'megali-himaira', title: 'Η μεγάλη χίμαιρα', author: 'Μ. Καραγάτσης', isbn: '9789600501483', genres: ['Fiction', 'Romance'], rating: 4.5, year: 1953, pages: 352, match: 90, format: 'Paperback', description: 'A young French woman moves to Syros after marrying a Greek shipowner, where longing and isolation shape her fate.', reason: '' },
+  { id: 'kaplani', title: 'Το καπλάνι της βιτρίνας', author: 'Άλκη Ζέη', isbn: '9789605011499', genres: ['Fiction', 'History'], rating: 4.6, year: 1963, pages: 232, match: 90, format: 'Paperback', description: 'Two sisters on a Greek island navigate childhood, stories and political upheaval in the 1930s.', reason: '' },
+  { id: 'fonissa', title: 'Η Φόνισσα', author: 'Αλέξανδρος Παπαδιαμάντης', isbn: '9789602110604', genres: ['Fiction', 'Classic'], rating: 4.4, year: 1903, pages: 160, match: 90, format: 'Paperback', description: 'On a Greek island, an elderly woman’s troubled thoughts about the hardships faced by girls lead her down a dark path.', reason: '' },
+  { id: 'trito-stefani', title: 'Το τρίτο στεφάνι', author: 'Κώστας Ταχτσής', isbn: '9789600346135', genres: ['Fiction'], rating: 4.6, year: 1962, pages: 384, match: 92, format: 'Paperback', description: 'Two women recount their lives and families against the backdrop of twentieth-century Greece.', reason: '' },
+  { id: 'matomena-homata', title: 'Ματωμένα χώματα', author: 'Διδώ Σωτηρίου', isbn: '9789600502012', genres: ['Fiction', 'History'], rating: 4.7, year: 1962, pages: 416, match: 92, format: 'Paperback', description: 'A young man from Asia Minor tells of his village, war, displacement and the loss of his homeland.', reason: '' },
+  { id: 'aioliki-gi', title: 'Αιολική γη', author: 'Ηλίας Βενέζης', isbn: '9789600500490', genres: ['Fiction', 'History'], rating: 4.4, year: 1943, pages: 320, match: 88, format: 'Paperback', description: 'A child recalls a peaceful family life in Asia Minor before war and displacement bring it to an end.', reason: '' },
   { id: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', isbn: '9780486282114', genres: ['Horror', 'Sci-Fi', 'Fiction'], rating: 4.2, year: 1818, pages: 166, match: 90, format: 'Paperback', description: '', reason: '' },
   { id: 'fahrenheit', title: 'Fahrenheit 451', author: 'Ray Bradbury', isbn: '9781451673319', genres: ['Sci-Fi', 'Fiction'], rating: 4.2, year: 1953, pages: 194, match: 90, format: 'Paperback', description: '', reason: '' },
   { id: 'oz', title: 'The Wonderful Wizard of Oz', author: 'L. Frank Baum', isbn: '9780486206912', genres: ['Fantasy', 'Fiction'], rating: 4.3, year: 1900, pages: 160, match: 90, format: 'Paperback', description: '', reason: '' },
@@ -379,7 +385,7 @@ const list: Book[] = [...originalList, ...additionalBooks].map((book) => {
     : genres.includes('Horror') || genres.includes('Mystery')
       ? ['Passing time', 'Commuting']
       : ['Relaxation', 'Bedtime', 'Passing time']
-  return { ...book, genres: [...new Set(genres)], coverImage: coverUrl(book.isbn), language: book.id === 'zorba' || book.id === 'odyssey' ? 'Greek' : 'Foreign', moods, totalHours: Math.max(1, Math.round(book.pages / 50)) }
+  return { ...book, genres: [...new Set(genres)], coverImage: coverUrl(book.isbn), language: ['fonissa', 'trito-stefani', 'matomena-homata', 'aioliki-gi', 'megali-himaira', 'kaplani'].includes(book.id) ? 'Greek' : 'Foreign', moods, totalHours: Math.max(1, Math.round(book.pages / 50)) }
 })
 
 export const books: Record<string, Book> = Object.fromEntries(list.map((b) => [b.id, b]))
