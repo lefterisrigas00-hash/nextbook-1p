@@ -13,13 +13,19 @@ export type Book = {
   format: BookFormat
   description: string
   reason: string
+  coverImage: string
+  language: 'Greek' | 'Foreign'
+  moods: string[]
+  totalHours: number
 }
+
+type OriginalBook = Omit<Book, 'coverImage' | 'language' | 'moods' | 'totalHours'>
 
 export function coverUrl(isbn: string) {
   return `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`
 }
 
-const list: Book[] = [
+const originalList: OriginalBook[] = [
   {
     id: 'dune',
     title: 'Dune',
@@ -340,6 +346,41 @@ const list: Book[] = [
     reason: 'Atmospheric mystery with a strong sense of place — like The Shadow of the Wind.',
   },
 ]
+
+const additionalBooks: OriginalBook[] = [
+  { id: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', isbn: '9780486282114', genres: ['Horror', 'Sci-Fi', 'Fiction'], rating: 4.2, year: 1818, pages: 166, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'fahrenheit', title: 'Fahrenheit 451', author: 'Ray Bradbury', isbn: '9781451673319', genres: ['Sci-Fi', 'Fiction'], rating: 4.2, year: 1953, pages: 194, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'oz', title: 'The Wonderful Wizard of Oz', author: 'L. Frank Baum', isbn: '9780486206912', genres: ['Fantasy', 'Fiction'], rating: 4.3, year: 1900, pages: 160, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'magi', title: 'The Gift of the Magi', author: 'O. Henry', isbn: '9780486270615', genres: ['Romance', 'Fiction'], rating: 4.2, year: 1905, pages: 64, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'persuasion', title: 'Persuasion', author: 'Jane Austen', isbn: '9780141439686', genres: ['Romance', 'Fiction'], rating: 4.3, year: 1818, pages: 224, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'sherlock', title: 'The Adventure of the Speckled Band', author: 'Arthur Conan Doyle', isbn: '9780486280553', genres: ['Mystery', 'Fiction'], rating: 4.3, year: 1892, pages: 64, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'hound', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', isbn: '9780486282144', genres: ['Mystery', 'Fiction'], rating: 4.4, year: 1902, pages: 176, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'manifesto', title: 'The Communist Manifesto', author: 'Karl Marx and Friedrich Engels', isbn: '9780486266952', genres: ['History', 'Non-Fiction'], rating: 4.0, year: 1848, pages: 48, match: 85, format: 'Paperback', description: '', reason: '' },
+  { id: 'on-tyranny', title: 'On Tyranny', author: 'Timothy Snyder', isbn: '9780804190114', genres: ['History', 'Non-Fiction'], rating: 4.4, year: 2017, pages: 128, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'man-thinketh', title: 'As a Man Thinketh', author: 'James Allen', isbn: '9780486427859', genres: ['Self-Improvement'], rating: 4.2, year: 1903, pages: 64, match: 85, format: 'Paperback', description: '', reason: '' },
+  { id: 'four-agreements', title: 'The Four Agreements', author: 'Don Miguel Ruiz', isbn: '9781878424310', genres: ['Self-Improvement'], rating: 4.4, year: 1997, pages: 160, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'raven', title: 'The Raven', author: 'Edgar Allan Poe', isbn: '9780486266854', genres: ['Horror', 'Fiction'], rating: 4.3, year: 1845, pages: 48, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'turn-of-screw', title: 'The Turn of the Screw', author: 'Henry James', isbn: '9780486266847', genres: ['Horror', 'Mystery', 'Fiction'], rating: 4.0, year: 1898, pages: 120, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'dracula', title: 'Dracula', author: 'Bram Stoker', isbn: '9780486411095', genres: ['Horror', 'Fiction'], rating: 4.4, year: 1897, pages: 418, match: 92, format: 'Paperback', description: '', reason: '' },
+  { id: 'metamorphosis', title: 'The Metamorphosis', author: 'Franz Kafka', isbn: '9780553213690', genres: ['Fiction', 'Classic'], rating: 4.2, year: 1915, pages: 96, match: 89, format: 'Paperback', description: '', reason: '' },
+  { id: 'time-machine', title: 'The Time Machine', author: 'H. G. Wells', isbn: '9780486284729', genres: ['Sci-Fi', 'Fiction'], rating: 4.2, year: 1895, pages: 118, match: 91, format: 'Paperback', description: '', reason: '' },
+  { id: 'christmas-carol', title: 'A Christmas Carol', author: 'Charles Dickens', isbn: '9780486268651', genres: ['Fantasy', 'Fiction'], rating: 4.3, year: 1843, pages: 104, match: 90, format: 'Paperback', description: '', reason: '' },
+  { id: 'pride-prejudice', title: 'Pride and Prejudice', author: 'Jane Austen', isbn: '9780141439518', genres: ['Romance', 'Fiction'], rating: 4.6, year: 1813, pages: 279, match: 93, format: 'Paperback', description: '', reason: '' },
+  { id: 'little-prince', title: 'The Little Prince', author: 'Antoine de Saint-Exupéry', isbn: '9780156012195', genres: ['Fantasy', 'Fiction'], rating: 4.7, year: 1943, pages: 96, match: 94, format: 'Paperback', description: '', reason: '' },
+]
+
+const list: Book[] = [...originalList, ...additionalBooks].map((book) => {
+  const genres = [...book.genres]
+  if (genres.includes('Literary Fiction') || genres.includes('Historical Fiction') || genres.includes('Contemporary')) genres.push('Fiction')
+  if (genres.includes('Historical Fiction')) genres.push('History')
+  if (genres.includes('Psychology')) genres.push('Self-Improvement')
+  const moods = genres.includes('Self-Improvement') || genres.includes('History') || genres.includes('Non-Fiction')
+    ? ['Learning', 'Commuting']
+    : genres.includes('Horror') || genres.includes('Mystery')
+      ? ['Passing time', 'Commuting']
+      : ['Relaxation', 'Bedtime', 'Passing time']
+  return { ...book, genres: [...new Set(genres)], coverImage: coverUrl(book.isbn), language: book.id === 'zorba' || book.id === 'odyssey' ? 'Greek' : 'Foreign', moods, totalHours: Math.max(1, Math.round(book.pages / 50)) }
+})
 
 export const books: Record<string, Book> = Object.fromEntries(list.map((b) => [b.id, b]))
 export const allBooks = list

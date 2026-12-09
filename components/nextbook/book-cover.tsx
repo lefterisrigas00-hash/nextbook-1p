@@ -29,7 +29,7 @@ export function BookCover({ book, className, priority }: BookCoverProps) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={coverUrl(book.isbn) || '/placeholder.svg'}
-          alt={`Cover of ${book.title} by ${book.author}`}
+          alt={`${book.title} — ${book.author}`}
           className="h-full w-full object-cover"
           loading={priority ? 'eager' : 'lazy'}
           crossOrigin="anonymous"

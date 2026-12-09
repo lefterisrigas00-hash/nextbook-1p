@@ -1,104 +1,35 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { BatteryFull, Signal, Wifi } from 'lucide-react'
-import { books, defaultWishlist, type Book } from '@/lib/books'
-import { BookDetails } from './book-details'
-import { BottomNav, type TabId } from './bottom-nav'
-import { GetBookDialog } from './get-book-dialog'
-import { HomeScreen } from './home-screen'
-import { LibraryScreen } from './library-screen'
-import { PhoneContainerContext } from './phone-container-context'
-import { ProfileScreen } from './profile-screen'
-import { SplashScreen } from './splash-screen'
+import { useEffect, useState } from 'react'
+import { BookOpen, ChevronRight, Globe, Heart, Library, Search, Sparkles, UserRound, X } from 'lucide-react'
+import { type Book } from '@/lib/books'
+import { emptyProfile, estimatedDays, label, tr, type Library as LibraryState, type Profile } from '@/lib/nextbook'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { BookCover } from './book-cover'
+import { Catalog, LibraryView } from './catalog'
+import { DiscoveryModal } from './discovery-modal'
+import { ProfileForm } from './profile-form'
 
+const PROFILE_KEY = 'nextbook-profile-v1'
+const LIBRARY_KEY = 'nextbook-library-v1'
 export function NextBookApp() {
-  const [container, setContainer] = useState<HTMLDivElement | null>(null)
-  const [splash, setSplash] = useState<'visible' | 'leaving' | 'done'>('visible')
-  const [tab, setTab] = useState<TabId>('home')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [dialogBookId, setDialogBookId] = useState<string | null>(null)
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [wishlist, setWishlist] = useState<string[]>(defaultWishlist)
-  const scrollRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const leave = setTimeout(() => setSplash('leaving'), 2800)
-    const done = setTimeout(() => setSplash('done'), 3500)
-    return () => {
-      clearTimeout(leave)
-      clearTimeout(done)
-    }
-  }, [])
-
-  const changeTab = (next: TabId) => {
-    setSelectedId(null)
-    setTab(next)
-    scrollRef.current?.scrollTo({ top: 0 })
-  }
-
-  const openBook = (book: Book) => setSelectedId(book.id)
-  const openDialog = (book: Book) => {
-    setDialogBookId(book.id)
-    setDialogOpen(true)
-  }
-  const toggleSave = (id: string) =>
-    setWishlist((list) => (list.includes(id) ? list.filter((x) => x !== id) : [id, ...list]))
-
-  const selectedBook = selectedId ? books[selectedId] : null
-
-  return (
-    <PhoneContainerContext.Provider value={container}>
-      <div
-        ref={setContainer}
-        className="relative flex h-full w-full flex-col overflow-hidden bg-cream [transform:translateZ(0)]"
-      >
-        <StatusBar />
-
-        <main key={tab} ref={scrollRef} className="no-scrollbar animate-in fade-in-0 flex-1 overflow-y-auto duration-300">
-          {tab === 'home' && (
-            <HomeScreen onSelect={openBook} onGetBook={openDialog} onOpenProfile={() => changeTab('profile')} />
-          )}
-          {tab === 'library' && <LibraryScreen wishlist={wishlist} onSelect={openBook} onToggleSave={toggleSave} />}
-          {tab === 'profile' && <ProfileScreen onSelect={openBook} />}
-        </main>
-
-        <BottomNav active={tab} onChange={changeTab} />
-
-        {selectedBook && (
-          <BookDetails
-            key={selectedBook.id}
-            book={selectedBook}
-            saved={wishlist.includes(selectedBook.id)}
-            onToggleSave={() => toggleSave(selectedBook.id)}
-            onBack={() => setSelectedId(null)}
-            onSelect={openBook}
-            onGetBook={() => openDialog(selectedBook)}
-          />
-        )}
-
-        <GetBookDialog
-          book={dialogBookId ? books[dialogBookId] : null}
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
-        />
-
-        {splash !== 'done' && <SplashScreen leaving={splash === 'leaving'} />}
-      </div>
-    </PhoneContainerContext.Provider>
-  )
-}
-
-function StatusBar() {
-  return (
-    <div className="relative z-40 flex h-11 shrink-0 items-center justify-between bg-cream px-7 text-brownie" aria-hidden="true">
-      <span className="text-sm font-semibold">9:41</span>
-      <div className="absolute top-2 left-1/2 hidden h-7 w-28 -translate-x-1/2 rounded-full bg-brownie sm:block" />
-      <div className="flex items-center gap-1.5">
-        <Signal className="size-4" />
-        <Wifi className="size-4" />
-        <BatteryFull className="size-5" />
-      </div>
-    </div>
-  )
+  const [ready, setReady] = useState(false)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [draft, setDraft] = useState<Profile>(emptyProfile)
+  const [library, setLibrary] = useState<LibraryState>({ likes: [], read: [] })
+  const [tab, setTab] = useState<'home' | 'library' | 'profile'>('home')
+  const [discover, setDiscover] = useState(false)
+  const [selected, setSelected] = useState<Book | null>(null)
+  const [query, setQuery] = useState('')
+  const [saved, setSaved] = useState(false)
+  useEffect(() => { try { const stored = localStorage.getItem(PROFILE_KEY); const storedLibrary = localStorage.getItem(LIBRARY_KEY); if (stored) { const p = { ...emptyProfile, ...JSON.parse(stored) }; setProfile(p); setDraft(p) } if (storedLibrary) setLibrary({ likes: [], read: [], ...JSON.parse(storedLibrary) }) } catch { /* Ignore invalid browser storage and start fresh. */ } setReady(true) }, [])
+  const saveProfile = (p: Profile) => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); setProfile(p); setDraft(p); setSaved(true) } catch { alert(tr(p.language, 'Δεν ήταν δυνατή η αποθήκευση. Δοκίμασε μικρότερη φωτογραφία.', 'Could not save. Try a smaller profile picture.')) } }
+  const saveLibrary = (next: LibraryState) => { setLibrary(next); try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(next)) } catch { alert(tr(draft.language, 'Δεν ήταν δυνατή η αποθήκευση της βιβλιοθήκης.', 'Could not save your library.')) } }
+  const action = (book: Book, type: 'like' | 'read' | 'dismiss') => { if (type === 'dismiss') return; saveLibrary(type === 'like' ? { likes: [book.id, ...library.likes.filter(id => id !== book.id)], read: library.read.filter(id => id !== book.id) } : { likes: library.likes.filter(id => id !== book.id), read: [book.id, ...library.read.filter(id => id !== book.id)] }) }
+  const language = (profile || draft).language
+  const t = (el: string, en: string) => tr(language, el, en)
+  useEffect(() => { document.documentElement.lang = language === 'el' ? 'el' : 'en' }, [language])
+  if (!ready) return <div className="app-loading">Next<span>book.</span></div>
+  if (!profile) return <main className="onboarding"><div className="onboarding-side"><div className="brand brand-light"><BookOpen size={23} /> nextbook<span>.</span></div><div className="onboarding-message"><p className="eyebrow">{t('ΚΑΛΩΣ ΗΡΘΕΣ ΣΤΟ NEXTBOOK', 'WELCOME TO NEXTBOOK')}</p><h1>{t('Κάθε βιβλίο είναι μια νέα αρχή.', 'Every book is a new beginning.')}</h1><p>{t('Μαζί θα ανακαλύψουμε την επόμενη ιστορία που θα αγαπήσεις.', 'Together, we’ll find the next story you’ll love.')}</p></div><p className="onboarding-footer">{t('Ο ΧΩΡΟΣ ΣΟΥ ΓΙΑ ΙΣΤΟΡΙΕΣ', 'YOUR SPACE FOR STORIES')}</p></div><div className="onboarding-main"><div className="onboarding-content"><p className="onboarding-kicker">NEXTBOOK / {t('ΚΑΛΩΣ ΗΡΘΕΣ', 'WELCOME')}</p><ProfileForm profile={draft} setProfile={setDraft} mode="onboarding" onComplete={() => { saveProfile(draft); setDiscover(true) }} /></div></div></main>
+  return <div className="app-shell"><header className="site-header"><button className="brand" onClick={() => { setTab('home'); setQuery('') }}><BookOpen size={22} /> nextbook<span>.</span></button><nav aria-label={t('Κύρια πλοήγηση', 'Main navigation')}><button className={tab === 'home' ? 'nav-active' : ''} onClick={() => setTab('home')}>{t('Αρχική', 'Home')}</button><button className={tab === 'library' ? 'nav-active' : ''} onClick={() => setTab('library')}><Library size={17} />{t('Βιβλιοθήκη', 'Library')}</button><button className={tab === 'profile' ? 'nav-active' : ''} onClick={() => { setDraft(profile); setTab('profile') }}><UserRound size={17} />{t('Προφίλ', 'Profile')}</button></nav>{tab !== 'home' && <button className="nav-search" aria-label={t('Αναζήτηση βιβλίων', 'Search books')} onClick={() => setTab('home')}><Search size={19} /></button>}<button className="language-switch" onClick={() => { const next = { ...profile, language: profile.language === 'el' ? 'en' as const : 'el' as const }; saveProfile(next) }} aria-label={t('Αλλαγή γλώσσας σε English', 'Switch language to Greek')}><Globe size={17} /> {language === 'el' ? 'ΕΛ' : 'EN'}</button><button className="avatar-button" onClick={() => { setDraft(profile); setTab('profile') }} aria-label={t('Άνοιγμα προφίλ', 'Open profile')}>{profile.avatar ? <img src={profile.avatar} alt="" /> : profile.username.charAt(0).toUpperCase()}</button></header><main className="app-content">{tab === 'home' && <Catalog profile={profile} library={library} onDiscover={() => setDiscover(true)} onSelect={setSelected} query={query} setQuery={setQuery} />}{tab === 'library' && <LibraryView library={library} language={language} onSelect={setSelected} onDiscover={() => setDiscover(true)} onMove={id => action({ id } as Book, 'read')} onRemove={id => saveLibrary({ likes: library.likes.filter(x => x !== id), read: library.read.filter(x => x !== id) })} />}{tab === 'profile' && <div className="inner-page profile-page"><p className="eyebrow">{t('Ο ΠΡΟΣΩΠΙΚΟΣ ΣΟΥ ΧΩΡΟΣ', 'YOUR PERSONAL SPACE')}</p><h1>{t('Το προφίλ μου', 'My profile')}</h1><p className="page-subtitle">{t('Η αναγνωστική σου εμπειρία, όπως ακριβώς τη θέλεις.', 'Your reading experience, just the way you like it.')}</p><div className="profile-layout"><aside className="profile-summary"><div className="profile-avatar">{profile.avatar ? <img src={profile.avatar} alt="" /> : profile.username.charAt(0).toUpperCase()}</div><h2>{profile.username}</h2><p>{profile.email}</p><div className="profile-counts"><div><strong>{library.likes.length}</strong><span>{t('Θέλω να διαβάσω', 'Want to read')}</span></div><div><strong>{library.read.length}</strong><span>{t('Διαβασμένα', 'Read')}</span></div></div><button className="outline-button" onClick={() => setDiscover(true)}><Sparkles size={16} />{t('Ανακάλυψε βιβλία', 'Discover books')}</button></aside><div className="profile-editor"><ProfileForm profile={draft} setProfile={p => { setSaved(false); setDraft(p) }} mode="settings" onComplete={() => saveProfile(draft)} />{saved && <p role="status" className="save-message">{t('Οι αλλαγές αποθηκεύτηκαν.', 'Changes saved.')}</p>}</div></div></div>}</main><footer className="site-footer"><span className="brand">nextbook<span>.</span></span><p>{t('Για όλες τις ιστορίες που έρχονται.', 'For all the stories yet to come.')}</p><span>© NEXTBOOK</span></footer><DiscoveryModal open={discover} onOpenChange={setDiscover} profile={profile} onAction={action} /><Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null) }}><DialogContent showCloseButton={false} className="book-dialog">{selected && <><button className="icon-button dialog-close" aria-label={t('Κλείσιμο', 'Close')} onClick={() => setSelected(null)}><X size={20} /></button><BookCover book={selected} className="detail-cover" /><div className="detail-info"><p className="eyebrow">{t('ΜΙΑ ΙΣΤΟΡΙΑ ΓΙΑ ΕΣΕΝΑ', 'A STORY FOR YOU')}</p><DialogTitle className="dialog-title">{selected.title}</DialogTitle><DialogDescription>{selected.author}</DialogDescription><div className="pills">{selected.genres.map(g => <span className="tag" key={g}>{label(g, language)}</span>)}</div><p className="reading-time">{selected.totalHours} {t('ώρες', 'hours')} ({estimatedDays(selected, profile)} {t('μέρες', 'days')}) · {selected.pages} {t('σελίδες', 'pages')}</p><p className="muted-copy">{selected.moods.map(m => label(m, language)).join(' · ')}</p><button className="primary-button" onClick={() => { action(selected, 'like'); setSelected(null) }}><Heart size={17} />{t('Θέλω να το διαβάσω', 'Want to read')}</button><button className="outline-button" onClick={() => { action(selected, 'read'); setSelected(null) }}>{t('Το έχω διαβάσει', 'Already read')} <ChevronRight size={17} /></button></div></>}</DialogContent></Dialog></div>
 }
