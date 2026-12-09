@@ -7,9 +7,9 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
 
 export const metadata: Metadata = {
-  title: 'NextBook — Your Next Favorite Book',
+  title: 'Nextbook — Το επόμενο αγαπημένο σου βιβλίο',
   description:
-    'NextBook is a Netflix-style book recommendation app. Discover personalized picks, track your reading, and find where to buy or borrow.',
+    'Ανακάλυψε βιβλία που ταιριάζουν στα γούστα σου και δημιούργησε τη δική σου βιβλιοθήκη.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -32,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="antialiased">
+    <html lang="el" className={`${inter.variable} ${playfair.variable} bg-background`}>
+      <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
